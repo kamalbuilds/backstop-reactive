@@ -171,6 +171,38 @@ contract BackstopTest is Test {
         vault.liquidate(address(rx), borrower, 1); // not the proxy
     }
 
+    /// Morpho docs: positions can stay unliquidated (dust, underwater) and their bad debt keeps
+    /// accruing as paper interest. Backstop liquidates them anyway and forces realization.
+    function test_underwaterPositionRealizesBadDebt() public {
+        vm.recordLogs();
+        _openPosition(10e18, 25_000e18);
+        oracle.setPrice(2000e36); // collateral worth 20,000 < 25,000 debt: no profitable liquidation exists
+        _deliver(vm.getRecordedLogs());
+        assertEq(sys.requestCount(), 1);
+        vm.recordLogs();
+        _execute(0);
+        (, uint128 bs, uint128 col) = MORPHO.position(id, borrower);
+        assertEq(col, 0, "all collateral seized");
+        assertEq(bs, 0, "residual debt realized as bad debt, not left to compound");
+        _deliver(vm.getRecordedLogs());
+        (, uint128 s) = rx.positions(borrower);
+        assertEq(s, 0);
+        (,, uint128 tba, uint128 tbs,,) = MORPHO.market(id);
+        assertEq(rx.totalBorrowAssets(), tba);
+        assertEq(rx.totalBorrowShares(), tbs);
+    }
+
+    function test_dustPositionIsStillLiquidated() public {
+        vm.recordLogs();
+        _openPosition(0.0001e18, 0.25e18); // $0.30 collateral, $0.25 debt: below any bot's gas threshold
+        oracle.setPrice(2800e36);
+        _deliver(vm.getRecordedLogs());
+        assertEq(sys.requestCount(), 1);
+        _execute(0);
+        (, uint128 bs,) = MORPHO.position(id, borrower);
+        assertEq(bs, 0, "dust cleared");
+    }
+
     function test_healthyPositionIsNeverSeized() public {
         _openPosition(10e18, 20_000e18);
         vm.prank(CALLBACK_PROXY);
