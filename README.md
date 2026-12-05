@@ -6,7 +6,7 @@
 
 Track: Every Second Counts. Live measured over 10 loops: mean 1.1 s, max 2 s, mean 5.4 blocks (200 ms blocks) from the price-tick block to the liquidation block, 10 of 10 loops liquidated.
 
-Demo video: [demo/demo.mp4](demo/demo.mp4) (2 min 45 s, narrated walkthrough of the live run).
+Demo video: [demo/demo.mp4](demo/demo.mp4) (2 min 26 s, narrated walkthrough of the live run).
 
 ## The problem
 
