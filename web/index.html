@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Backstop · liquidation desk ledger for Morpho Blue</title>
+<meta name="description" content="Backstop liquidates Morpho Blue positions on-chain within about a second. Live state read from Base Sepolia and Reactive Lasna.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="mark">BACKSTOP</span><span class="sub">Liquidation desk ledger · Morpho Blue · Base Sepolia × Reactive Lasna</span></div>
+  <div class="heads" aria-live="off">
+    <span class="head"><i class="pulse" id="pb"></i>BASE <b id="hb">…</b></span>
+    <span class="head"><i class="pulse" id="pl"></i>LASNA <b id="hl">…</b></span>
+    <a href="https://github.com/kamalbuilds/backstop-reactive">Repo</a>
+    <a href="https://github.com/kamalbuilds/backstop-reactive/blob/master/demo/demo.mp4">Demo video</a>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="problem">
+    <p class="kick">The problem</p>
+    <h1>Anyone can liquidate an unhealthy position, but no one has to.</h1>
+    <p class="lede">Off-chain keepers lose the race: one 24-hour post-mortem of a Morpho bot on Base logged 2,701 liquidations and 0 wins. Bad debt is written off and shared by lenders instead of prevented.</p>
+    <p class="fix"><b>Backstop</b> moves the liquidator on-chain. A reactive contract rebuilds every borrower position from Morpho's own events, re-runs Morpho's health check on every price tick, and calls back a pooled vault that liquidates within about a second. Depositors earn the incentive.</p>
+  </div>
+  <aside class="score" aria-label="Measured over 10 live loops">
+    <p class="cap">Measured, 10 live loops</p>
+    <dl>
+      <div><dt>Liquidated</dt><dd id="s-n">10 / 10</dd></div>
+      <div><dt>Mean, tick to liquidation</dt><dd id="s-mean">1.1 <small>s</small></dd></div>
+      <div><dt>Max</dt><dd id="s-max">2 <small>s</small></dd></div>
+      <div><dt>Mean blocks (200 ms)</dt><dd id="s-blk">5.4</dd></div>
+    </dl>
+  </aside>
+</section>
+
+<section id="loop">
+  <h2><span class="no">01</span>The loop <em>origin event, react(), callback</em></h2>
+  <div class="flow">
+    <article class="node" id="n1">
+      <header><span class="step">1</span><span class="chain">Base Sepolia</span><span class="role">Origin event</span></header>
+      <p>The oracle emits <code>PriceSet</code> on every tick. Morpho emits <code>SupplyCollateral</code>, <code>WithdrawCollateral</code>, <code>Borrow</code>, <code>Repay</code>, <code>Liquidate</code> and <code>AccrueInterest</code>. Seven subscriptions in total.</p>
+      <footer><a data-a="oracle" data-c="base">oracle</a><a data-a="morpho" data-c="base">morpho blue</a></footer>
+    </article>
+    <div class="link" aria-hidden="true"><svg viewBox="0 0 80 12" preserveAspectRatio="none"><line x1="0" y1="6" x2="72" y2="6"/><path d="M66 1 L76 6 L66 11"/></svg><span>log delivered</span></div>
+    <article class="node" id="n2">
+      <header><span class="step">2</span><span class="chain">Reactive Lasna</span><span class="role">react()</span></header>
+      <p><code>BackstopReactive</code> updates its position ledger from each log, then re-runs Morpho's own health check, with Morpho's rounding and virtual shares, for every tracked borrower. A failing borrower gets one callback request.</p>
+      <footer><a data-a="reactive" data-c="lasna">backstop reactive</a></footer>
+    </article>
+    <div class="link" aria-hidden="true"><svg viewBox="0 0 80 12" preserveAspectRatio="none"><line x1="0" y1="6" x2="72" y2="6"/><path d="M66 1 L76 6 L66 11"/></svg><span>callback request</span></div>
+    <article class="node" id="n3">
+      <header><span class="step">3</span><span class="chain">Base Sepolia</span><span class="role">Callback</span></header>
+      <p>The callback proxy calls <code>vault.liquidate(borrower, originBlock)</code>. The vault repays the debt from the pool and seizes collateral at Morpho's incentive. Seized collateral stays in the pool for depositors.</p>
+      <footer><a data-a="proxy" data-c="base">callback proxy</a><a data-a="vault" data-c="base">backstop vault</a></footer>
+      <div class="stamp" aria-hidden="true">LIQUIDATED</div>
+    </article>
+  </div>
+  <div class="flight">
+    <div class="fl-head"><span>Replay of <b id="rp-name">loop 10</b> at measured speed</span><span class="clock" id="clock">0.00 s</span><button id="rp-btn" type="button">Replay</button></div>
+    <div class="fl-track"><div class="fl-fill" id="fill"></div></div>
+    <div class="fl-foot"><span id="rp-from">tick block</span><span id="rp-to">liquidation block</span></div>
+  </div>
+</section>
+
+<section id="state">
+  <h2><span class="no">02</span>Live state <em id="state-note">reading chain…</em></h2>
+  <div class="ledger">
+    <div class="col">
+      <h3>Backstop vault <small>Base Sepolia</small></h3>
+      <div id="c-vault"></div>
+    </div>
+    <div class="col">
+      <h3>Morpho market <small>Base Sepolia · tUSD / tWETH</small></h3>
+      <div id="c-morpho"></div>
+    </div>
+    <div class="col">
+      <h3>Reactive ledger <small>Reactive Lasna</small></h3>
+      <div id="c-react"></div>
+    </div>
+  </div>
+  <div class="parity">
+    <h3>Cross-chain parity <small>read live, compared in your browser</small></h3>
+    <ul id="parity"></ul>
+  </div>
+</section>
+
+<section id="evidence">
+  <h2><span class="no">03</span>Recorded loops <em>price tick block to liquidation block</em></h2>
+  <div class="tape-wrap">
+    <div class="tape" id="tape" role="list"></div>
+    <div class="ruler" id="ruler" aria-hidden="true"></div>
+    <p class="tape-note">Each segment is one live loop, width in blocks. Ten loops laid end to end span <b id="tape-total"></b>. Click a loop to replay it above.</p>
+  </div>
+  <div class="tbl-wrap">
+  <table id="loops">
+    <thead><tr><th>Loop</th><th class="r">Origin block</th><th>Origin tx · Base</th><th>react() tx · Lasna</th><th class="r">Lasna block</th><th>Callback tx · Base</th><th class="r">Callback block</th><th class="r">Blocks</th><th class="r">Time</th><th class="r">Repaid tUSD</th><th class="r">Seized tWETH</th><th>Chain check</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  </div>
+  <p class="tbl-note" id="verify-note">Receipts for all 30 transactions are fetched from the public RPCs when the page loads.</p>
+</section>
+
+<section id="feed">
+  <h2><span class="no">04</span>Event feed <em id="feed-note">scanning recent blocks…</em></h2>
+  <div class="feed" id="evlist" role="log"></div>
+</section>
+</main>
+
+<footer class="foot">
+  <div id="addrs"></div>
+  <p>Market <code id="mid"></code> · tUSD / tWETH · 86% LLTV · real Morpho Blue on Base Sepolia. Reads use <code>eth_call</code> and <code>eth_getLogs</code> against <code>sepolia.base.org</code> and <code>lasna-rpc.rnk.dev</code>. No backend.</p>
+</footer>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
