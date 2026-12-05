@@ -3,3 +3,6 @@ cache/
 .env
 node_modules/
 broadcast/*/31337/
+demo/audio/
+demo/seg/
+demo/slides/
