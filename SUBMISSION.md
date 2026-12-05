@@ -32,7 +32,7 @@ Ten live loops on Base Sepolia and Lasna: the oracle price drops, react() runs o
 https://github.com/kamalbuilds/backstop-reactive
 
 ## Demo video
-https://github.com/kamalbuilds/backstop-reactive/blob/master/demo/demo.mp4 (2 min 26 s)
+https://github.com/kamalbuilds/backstop-reactive/blob/master/demo/demo.mp4 (2 min 32 s)
 
 ## Deployed addresses
 | Chain | Contract | Address |
