@@ -17,8 +17,8 @@ BPK=$(cast keccak "$(cast abi-encode 'f(uint256,string)' "$PRIVATE_KEY" backstop
 BORROWER=$(cast wallet address --private-key "$BPK")
 tx() { cast send "$@" --rpc-url "$BASE" --json; }
 
-if (( $(echo "$(cast balance "$BORROWER" --rpc-url "$BASE" --ether) < 0.003" | bc -l) )); then
-  tx "$BORROWER" --value 0.01ether --private-key "$PRIVATE_KEY" >/dev/null
+if (( $(echo "$(cast balance "$BORROWER" --rpc-url "$BASE" --ether) < 0.001" | bc -l) )); then
+  tx "$BORROWER" --value 0.002ether --private-key "$PRIVATE_KEY" >/dev/null
 fi
 tx "$WETH" "approve(address,uint256)" "$MORPHO" "$(cast max-uint)" --private-key "$BPK" >/dev/null
 

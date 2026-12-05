@@ -26,7 +26,7 @@ contract DeployBase is Script {
         PushOracle oracle = new PushOracle(3000e36);
         MarketParams memory params = MarketParams(address(usd), address(weth), address(oracle), IRM, LLTV);
         MORPHO.createMarket(params);
-        BackstopVault vault = new BackstopVault{value: 0.02 ether}(MORPHO, params, CALLBACK_PROXY, rx);
+        BackstopVault vault = new BackstopVault{value: 0.003 ether}(MORPHO, params, CALLBACK_PROXY, rx);
 
         usd.mint(deployer, 400_000e18);
         usd.approve(address(MORPHO), type(uint256).max);
