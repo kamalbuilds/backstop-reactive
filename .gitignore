@@ -1,0 +1,5 @@
+out/
+cache/
+.env
+node_modules/
+broadcast/*/31337/
